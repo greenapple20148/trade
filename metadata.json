@@ -1,0 +1,5 @@
+{
+  "name": "GeminiQuant Pro",
+  "description": "A high-performance trading bot simulator powered by Gemini 3 Pro. Features real-time market analysis, automated strategy execution, and deep sentiment analysis using Google Search grounding.",
+  "requestFramePermissions": []
+}
