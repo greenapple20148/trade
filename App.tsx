@@ -124,8 +124,8 @@ const App: React.FC = () => {
           if (error.message === 'UNAUTHORIZED') {
             handlePublicLogout();
             setApiError("Authentication expired");
-          } else if (error.message === 'CONNECTION_FAILED') {
-            setApiError("Direct API connection blocked. CORS/Network error.");
+          } else if (error.message === 'EDGE_FUNCTION_UNREACHABLE') {
+            setApiError("Secure Edge Tunnel Offline");
           } else {
             setApiError("Terminal Sync Issues");
           }
@@ -211,7 +211,7 @@ const App: React.FC = () => {
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="font-semibold text-gray-300">Market History ({asset})</h3>
                   <div className="flex gap-2 text-[10px] font-bold text-gray-500 uppercase">
-                    <span className="flex items-center gap-1"><i className="fa-solid fa-circle text-[6px] text-blue-500 animate-pulse"></i> Direct API</span>
+                    <span className="flex items-center gap-1"><i className="fa-solid fa-circle text-[6px] text-blue-500 animate-pulse"></i> Edge Tunnel Active</span>
                   </div>
                 </div>
                 {isLiveApiActive && priceData.length > 0 ? (
@@ -233,7 +233,7 @@ const App: React.FC = () => {
                 ) : (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm rounded-xl text-center px-10">
                     <i className="fa-solid fa-satellite-dish text-4xl text-gray-600 mb-4 animate-pulse"></i>
-                    <p className="text-gray-400 text-sm">{apiError || "Attempting direct API connection..."}</p>
+                    <p className="text-gray-400 text-sm">{apiError || "Stabilizing edge connection..."}</p>
                     {apiError && <p className="text-[10px] text-red-500 mt-2 font-mono">{apiError}</p>}
                   </div>
                 )}

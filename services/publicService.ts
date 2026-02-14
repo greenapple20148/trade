@@ -32,27 +32,34 @@ export interface PublicOrder {
 }
 
 /**
- * Common fetch wrapper for Public.com API.
- * Calls the API directly without third-party CORS proxies.
+ * Supabase Edge Function URL.
+ * Replace [PROJECT_REF] with your actual Supabase project reference if deploying.
+ * For local development/demo purposes, we point to the edge function path.
+ */
+const SUPABASE_PROXY_URL = `https://hefztzguhmiildrmdoqf.supabase.co`;
+
+/**
+ * Common fetch wrapper for Public.com API via Supabase Edge Function.
  */
 async function publicRequest(path: string, token: string, method: string = 'GET', body?: any) {
   if (!token || token === 'undefined' || token === 'null') {
     throw new Error("MISSING_TOKEN");
   }
 
-  const url = `https://api.public.com/v1${path}`;
+  // We append the target Public.com path as a query parameter for our Edge Function
+  const proxyUrl = `${SUPABASE_PROXY_URL}?path=${encodeURIComponent(path)}`;
+  
   const options: RequestInit = {
     method,
     headers: {
       'Authorization': `Bearer ${token.trim()}`,
-      'Accept': 'application/json',
-      ...(body && { 'Content-Type': 'application/json' })
+      'Content-Type': 'application/json'
     },
     ...(body && { body: JSON.stringify(body) })
   };
 
   try {
-    const response = await fetch(url, options);
+    const response = await fetch(proxyUrl, options);
     
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) {
@@ -64,10 +71,9 @@ async function publicRequest(path: string, token: string, method: string = 'GET'
     
     return await response.json();
   } catch (error: any) {
-    console.error("Public.com API Request Failure:", error);
+    console.error("Public.com Proxy Request Failure:", error);
     if (error.name === 'TypeError') {
-      // This usually happens on network errors or CORS blocks
-      throw new Error("CONNECTION_FAILED");
+      throw new Error("EDGE_FUNCTION_UNREACHABLE");
     }
     throw error;
   }
